@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - Uber Analytics{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header mb-4">
+            <h2><i class="fas fa-tachometer-alt"></i> Admin Dashboard</h2>
+            <p class="lead">Welcome to the Uber Analytics Platform administrative interface.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics Cards -->
+<div class="row g-4 mb-5">
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-calendar-check fa-2x text-primary mb-2"></i>
+                <h4>{{ "{:,}".format(stats.total_bookings) }}</h4>
+                <p class="card-text">Total Bookings</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-check-circle fa-2x text-success mb-2"></i>
+                <h4>{{ "{:,}".format(stats.completed_rides) }}</h4>
+                <p class="card-text">Completed Rides</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-dollar-sign fa-2x text-warning mb-2"></i>
+                <h4>₹{{ "{:.2f}".format(stats.avg_booking_value) }}</h4>
+                <p class="card-text">Avg Booking Value</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card stat-card">
+            <div class="card-body text-center">
+                <i class="fas fa-route fa-2x text-info mb-2"></i>
+                <h4>{{ "{:,.1f}".format(stats.total_distance) }} km</h4>
+                <p class="card-text">Total Distance</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation Cards -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card navigation-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-bar fa-4x text-primary mb-3"></i>
+                <h4>Exploratory Data Analysis</h4>
+                <p class="card-text">
+                    Dive deep into the Uber booking data with comprehensive visualizations and statistical insights.
+                </p>
+                <a href="{{ url_for('admin_eda') }}" class="btn btn-primary">
+                    <i class="fas fa-chart-line"></i> View EDA
+                </a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card navigation-card h-100">
+            <div class="card-body text-center">
+                <i class="fas fa-star fa-4x text-warning mb-3"></i>
+                <h4>Regression Analysis</h4>
+                <p class="card-text">
+                    Explore machine learning models for booking value prediction with detailed performance metrics.
+                </p>
+                <a href="{{ url_for('admin_rating') }}" class="btn btn-warning">
+                    <i class="fas fa-brain"></i> View Analysis
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mt-5">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-bolt"></i> Quick Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <a href="{{ url_for('admin_eda') }}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-chart-pie"></i> Data Visualizations
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('admin_rating') }}" class="btn btn-outline-success w-100">
+                            <i class="fas fa-cogs"></i> Model Performance
+                        </a>
+                    </div>
+                    <div class="col-md-4">
+                        <a href="{{ url_for('logout') }}" class="btn btn-outline-danger w-100">
+                            <i class="fas fa-sign-out-alt"></i> Logout
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

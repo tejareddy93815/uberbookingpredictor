@@ -1,0 +1,181 @@
+{% extends "base.html" %}
+
+{% block title %}Regression Analysis - Uber Analytics{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header mb-4">
+            <h2><i class="fas fa-star"></i> Regression Analysis</h2>
+            <p class="lead">Machine learning models for booking value prediction with performance metrics.</p>
+        </div>
+    </div>
+</div>
+
+{% if models %}
+    <!-- Model Selection -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-brain"></i> Available Models</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-3">
+                        {% for model_name in models %}
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card model-card h-100">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-cog fa-2x text-primary mb-2"></i>
+                                    <h6>{{ model_name }}</h6>
+                                    {% if model_name in results %}
+                                        {% if 'mse' in results[model_name] %}
+                                            <p class="small text-muted">
+                                                R² Score: {{ "{:.4f}".format(results[model_name].r2) }}
+                                            </p>
+                                        {% else %}
+                                            <p class="small text-success">Model Loaded</p>
+                                        {% endif %}
+                                    {% endif %}
+                                    <button class="btn btn-primary btn-sm" onclick="showModelDetails('{{ model_name }}')">
+                                        View Details
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Model Results -->
+    {% if results %}
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Model Performance Comparison</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Model</th>
+                                    <th>MSE</th>
+                                    <th>MAE</th>
+                                    <th>RMSE</th>
+                                    <th>R² Score</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for model_name, result in results.items() %}
+                                {% if 'mse' in result %}
+                                <tr>
+                                    <td><strong>{{ model_name }}</strong></td>
+                                    <td>{{ "{:.2f}".format(result.mse) }}</td>
+                                    <td>{{ "{:.2f}".format(result.mae) }}</td>
+                                    <td>{{ "{:.2f}".format(result.rmse) }}</td>
+                                    <td>{{ "{:.4f}".format(result.r2) }}</td>
+                                    <td>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="showModelDetails('{{ model_name }}')">
+                                            <i class="fas fa-eye"></i> View Plots
+                                        </button>
+                                    </td>
+                                </tr>
+                                {% endif %}
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-info text-center">
+                <i class="fas fa-info-circle fa-2x mb-3"></i>
+                <h4>Training Models</h4>
+                <p>Models are being trained. This may take a few moments. Please refresh the page.</p>
+                <button class="btn btn-primary" onclick="location.reload()">
+                    <i class="fas fa-sync-alt"></i> Refresh
+                </button>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Model Details Modal -->
+<div class="modal fade" id="modelDetailsModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="modelDetailsTitle">Model Details</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modelDetailsBody">
+                <div class="text-center">
+                    <div class="spinner-border text-primary" role="status">
+                        <span class="visually-hidden">Loading...</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Navigation -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('admin_home') }}" class="btn btn-secondary me-2">
+            <i class="fas fa-arrow-left"></i> Back to Dashboard
+        </a>
+        <a href="{{ url_for('admin_eda') }}" class="btn btn-primary">
+            <i class="fas fa-chart-bar"></i> View EDA
+        </a>
+    </div>
+</div>
+
+<script>
+function showModelDetails(modelName) {
+    const modal = new bootstrap.Modal(document.getElementById('modelDetailsModal'));
+    document.getElementById('modelDetailsTitle').textContent = modelName + ' - Details';
+    
+    // Show loading spinner
+    document.getElementById('modelDetailsBody').innerHTML = `
+        <div class="text-center">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    `;
+    
+    modal.show();
+    
+    // Load model details via AJAX
+    fetch('/admin/model_details/' + encodeURIComponent(modelName))
+        .then(response => response.text())
+        .then(html => {
+            // Extract the content from the response
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const content = doc.querySelector('main').innerHTML;
+            document.getElementById('modelDetailsBody').innerHTML = content;
+        })
+        .catch(error => {
+            document.getElementById('modelDetailsBody').innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle"></i> Error loading model details.
+                </div>
+            `;
+        });
+}
+</script>
+{% endblock %}

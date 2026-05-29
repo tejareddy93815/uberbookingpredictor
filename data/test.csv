@@ -1,0 +1,6 @@
+Date,Time,Booking ID,Booking Status,Customer ID,Vehicle Type,Pickup Location,Drop Location,Avg VTAT,Avg CTAT,Cancelled Rides by Customer,Reason for cancelling by Customer,Cancelled Rides by Driver,Driver Cancellation Reason,Incomplete Rides,Incomplete Rides Reason,Booking Value,Ride Distance,Driver Ratings,Customer Rating,Payment Method
+2024-01-15,10:30:00,CNR1234567,Completed,CID9876543,Go Sedan,Connaught Place,IGI Airport,8.5,22.3,null,null,null,null,null,null,null,25.4,4.5,4.7,UPI
+2024-01-15,14:45:00,CNR2345678,Completed,CID8765432,Auto,Karol Bagh,India Gate,5.2,15.7,null,null,null,null,null,null,null,8.2,4.2,4.3,Cash
+2024-01-15,18:20:00,CNR3456789,Completed,CID7654321,Go Mini,Dwarka,Cyber Hub,12.1,35.6,null,null,null,null,null,null,null,28.9,4.8,4.6,Debit Card
+2024-01-16,09:15:00,CNR4567890,Completed,CID6543210,Premier Sedan,Gurgaon Sector 56,Rajiv Chowk,9.3,27.8,null,null,null,null,null,null,null,18.7,4.7,4.9,Credit Card
+2024-01-16,16:30:00,CNR5678901,Completed,CID5432109,Bike,Lajpat Nagar,Nehru Place,3.8,12.4,null,null,null,null,null,null,null,6.5,4.1,4.2,UPI

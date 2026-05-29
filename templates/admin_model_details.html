@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}{{ model_name }} Details - Uber Analytics{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <div class="page-header mb-4">
+            <h2><i class="fas fa-cog"></i> {{ model_name }} - Model Details</h2>
+            <p class="lead">Detailed performance analysis and visualizations for {{ model_name }}.</p>
+        </div>
+    </div>
+</div>
+
+{% if result %}
+    <!-- Performance Metrics -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Performance Metrics</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row g-4">
+                        <div class="col-md-3">
+                            <div class="card metric-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-square-root-alt fa-2x text-danger mb-2"></i>
+                                    <h4>{{ "{:.2f}".format(result.mse) }}</h4>
+                                    <p class="card-text">MSE</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card metric-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-ruler fa-2x text-warning mb-2"></i>
+                                    <h4>{{ "{:.2f}".format(result.mae) }}</h4>
+                                    <p class="card-text">MAE</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card metric-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-square-root-alt fa-2x text-info mb-2"></i>
+                                    <h4>{{ "{:.2f}".format(result.rmse) }}</h4>
+                                    <p class="card-text">RMSE</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <div class="card metric-card">
+                                <div class="card-body text-center">
+                                    <i class="fas fa-percentage fa-2x text-success mb-2"></i>
+                                    <h4>{{ "{:.4f}".format(result.r2) }}</h4>
+                                    <p class="card-text">R² Score</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Visualizations -->
+    {% if scatter_plot %}
+    <div class="row mb-4">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-scatter"></i> Scatter Plot - Predictions vs True Values</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="data:image/png;base64,{{ scatter_plot }}" class="img-fluid" alt="Scatter Plot">
+                </div>
+            </div>
+        </div>
+        
+        {% if residual_plot %}
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-chart-line"></i> Residual Plot</h5>
+                </div>
+                <div class="card-body text-center">
+                    <img src="data:image/png;base64,{{ residual_plot }}" class="img-fluid" alt="Residual Plot">
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+
+    <!-- Model Summary -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-info-circle"></i> Model Summary</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-tag"></i> Model Information</h6>
+                            <ul class="list-unstyled">
+                                <li><strong>Model Type:</strong> {{ model_name }}</li>
+                                <li><strong>Status:</strong> <span class="badge bg-success">Trained</span></li>
+                                <li><strong>Test Samples:</strong> {{ result.y_true|length }}</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6><i class="fas fa-trophy"></i> Performance Interpretation</h6>
+                            <ul class="list-unstyled">
+                                {% if result.r2 >= 0.8 %}
+                                <li><i class="fas fa-star text-success"></i> Excellent Model (R² ≥ 0.8)</li>
+                                {% elif result.r2 >= 0.6 %}
+                                <li><i class="fas fa-star text-warning"></i> Good Model (R² ≥ 0.6)</li>
+                                {% elif result.r2 >= 0.4 %}
+                                <li><i class="fas fa-star text-info"></i> Fair Model (R² ≥ 0.4)</li>
+                                {% else %}
+                                <li><i class="fas fa-star text-danger"></i> Poor Model (R² < 0.4)</li>
+                                {% endif %}
+                                <li><strong>Lower RMSE/MAE is better</strong></li>
+                                <li><strong>Higher R² is better</strong></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+{% else %}
+    <div class="row">
+        <div class="col-12">
+            <div class="alert alert-warning text-center">
+                <i class="fas fa-exclamation-triangle fa-2x mb-3"></i>
+                <h4>No Model Results Available</h4>
+                <p>Model results are not available. Please train the model first.</p>
+            </div>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Navigation -->
+<div class="row mt-4">
+    <div class="col-12 text-center">
+        <a href="{{ url_for('admin_rating') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Back to Regression Analysis
+        </a>
+    </div>
+</div>
+{% endblock %}
